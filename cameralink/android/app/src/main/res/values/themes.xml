@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.CameraLink" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cl_bg</item>
+        <item name="android:statusBarColor">@color/cl_bg</item>
+        <item name="android:navigationBarColor">@color/cl_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="cl_bg">#0B0D12</color>
+</resources>

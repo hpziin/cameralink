@@ -1,0 +1,41 @@
+# Servidor completo: CameraLink + TURN (coturn) + HTTPS automático (Caddy).
+# 1) Copie .env.example para .env e preencha DOMAIN, TURN_SECRET e PUBLIC_IP.
+# 2) docker compose up -d
+services:
+  cameralink:
+    build: ../server
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      TRUST_PROXY: "1"
+      TURN_URLS: "turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp"
+      TURN_SECRET: "${TURN_SECRET}"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: "${DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    network_mode: host      # TURN precisa das portas UDP reais do servidor
+    command: >
+      -n --log-file=stdout
+      --realm=${DOMAIN}
+      --listening-port=3478
+      --external-ip=${PUBLIC_IP}
+      --use-auth-secret --static-auth-secret=${TURN_SECRET}
+      --min-port=49160 --max-port=49200
+      --no-cli --fingerprint --no-multicast-peers
+      --denied-peer-ip=10.0.0.0-10.255.255.255
+      --denied-peer-ip=172.16.0.0-172.31.255.255
+      --denied-peer-ip=192.168.0.0-192.168.255.255
+
+volumes:
+  caddy_data:
