@@ -1,0 +1,32 @@
+name: Build EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compilar CameraLinkPC.exe
+        run: |
+          cd "$(dirname "$(find . -name cameralink_pc.py | head -1)")"
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --noconfirm --onefile --windowed --name CameraLinkPC \
+            --collect-all aiortc --collect-all av --collect-all aioice --collect-all pylibsrtp \
+            --collect-all pyvirtualcam --collect-all sounddevice --collect-submodules websockets \
+            cameralink_pc.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CameraLinkPC-EXE
+          path: "**/dist/CameraLinkPC.exe"
